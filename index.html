@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Renk Keşifçisi | Palet Oluşturucu</title>
+    <meta name="description" content="Rastgele renkler üretin, HEX/RGB/HSL kodlarını kopyalayın ve uyumlu paletleri (Komplementer, Analog, Triadic) keşfedin. Tasarımcılar ve geliştiriciler için.">
+    <style>
+        :root {
+            --bg: #fafafa;
+            --fg: #111827;
+            --accent: #6366f1;
+            --accent-hover: #4f46e5;
+            --card: #ffffff;
+            --border: #e5e7eb;
+            --muted: #6b7280;
+            --shadow: 0 10px 40px -15px rgba(17, 24, 39, 0.1);
+            --shadow-strong: 0 20px 60px -20px rgba(17, 24, 39, 0.15);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0f172a;
+                --fg: #f8fafc;
+                --accent: #818cf8;
+                --accent-hover: #6366f1;
+                --card: #1e293b;
+                --border: #334155;
+                --muted: #94a3b8;
+                --shadow: 0 10px 40px -15px rgba(0, 0, 0, 0.4);
+                --shadow-strong: 0 20px 60px -20px rgba(0, 0, 0, 0.5);
+            }
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html { font-size: 16px; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 3vw, 2rem);
+            line-height: 1.6;
+        }
+
+        /* Background Texture */
+        body::before {
+            content: "";
+            position: fixed; inset: 0; z-index: -1;
+            background-image: radial-gradient(ellipse 80% 50% at 50% 0%, var(--accent) 0%, transparent 60%),
+                              radial-gradient(circle at 20% 80%, var(--accent) 0%, transparent 40%);
+            opacity: 0.06;
+            pointer-events: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 720px;
+            display: flex;
+            flex-direction: column;
+            gap: clamp(1.5rem, 3vw, 2.5rem);
+        }
+
+        /* Header */
+        header { text-align: center; animation: fadeSlideDown 0.6s var(--transition); }
+        h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 700; letter-spacing: -0.02em; background: linear-gradient(135deg, var(--fg), var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 0.5rem; }
+        .subtitle { color: var(--muted); font-size: 1.1rem; font-weight: 400; }
+
+        /* Main Color Sphere */
+        .main-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: clamp(1.5rem, 3vw, 2.5rem); position: relative; overflow: hidden; }
+        .main-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--accent), #a855f7, #ec4899); }
+
+        .sphere-wrapper { display: flex; justify-content: center; margin-bottom: 1.5rem; position: relative; }
+        .color-sphere {
+            width: clamp(140px, 30vw, 220px);
+            height: clamp(140px, 30vw, 220px);
+            border-radius: 50%;
+            box-shadow: 
+                inset 0 -40px 60px -20px rgba(0,0,0,0.3),
+                inset 0 20px 40px -10px rgba(255,255,255,0.2),
+                0 20px 50px -20px rgba(0,0,0,0.25),
+                0 0 0 1px rgba(0,0,0,0.05);
+            position: relative;
+            animation: pulse 3s ease-in-out infinite, float 6s ease-in-out infinite;
+            transition: background var(--transition), box-shadow var(--transition);
+            cursor: pointer;
+        }
+        .color-sphere::after {
+            content: ""; position: absolute; top: 10%; left: 10%; width: 40%; height: 40%;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+            border-radius: 50%; pointer-events: none; filter: blur(10px);
+        }
+
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+        @keyframes float { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-8px) scale(1.02); } }
+        @keyframes fadeSlideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+        .color-meta { display: flex; flex-direction: column; gap: 0.75rem; align-items: center; text-align: center; }
+        .meta-row { display: flex; align-items: center; gap: 0.75rem; width: 100%; max-width: 380px; justify-content: center; flex-wrap: wrap; }
+        .meta-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); min-width: 55px; text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+        .meta-value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1rem; font-weight: 500; color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.5rem 1rem; flex: 1; text-align: center; min-width: 180px; transition: border-color var(--transition), box-shadow var(--transition); }
+        .meta-value:hover { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+
+        .copy-btn {
+            background: var(--accent); color: white; border: none; border-radius: var(--radius-sm);
+            padding: 0.5rem 1rem; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+            display: flex; align-items: center; gap: 0.4rem; transition: background var(--transition), transform 0.15s;
+            white-space: nowrap;
+        }
+        .copy-btn:hover { background: var(--accent-hover); }
+        .copy-btn:active { transform: scale(0.97); }
+        .copy-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .copy-btn.copied { background: #22c55e; }
+        .copy-btn svg { width: 16px; height: 16px; stroke-width: 2.5; }
+
+        /* Action Buttons */
+        .actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+        .btn {
+            display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.5rem;
+            border-radius: var(--radius-sm); font-weight: 600; font-size: 0.95rem;
+            border: 1px solid transparent; cursor: pointer; transition: all var(--transition);
+        }
+        .btn-primary { background: var(--accent); color: white; border-color: var(--accent); }
+        .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 4px 20px -5px var(--accent); }
+        .btn-secondary { background: var(--card); color: var(--fg); border-color: var(--border); }
+        .btn-secondary:hover { background: var(--bg); border-color: var(--muted); }
+        .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .btn svg { width: 20px; height: 20px; stroke-width: 2; }
+        .btn kbd { background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 0.1rem 0.4rem; font-size: 0.7rem; font-family: inherit; color: var(--muted); }
+
+        /* Palette Section */
+        .section-title { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+        .section-title::before { content: ""; width: 24px; height: 2px; background: var(--accent); border-radius: 2px; }
+
+        .palette-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; }
+        .palette-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); animation: popIn 0.4s var(--transition) backwards; }
+        .palette-card:nth-child(1) { animation-delay: 0.1s; }
+        .palette-card:nth-child(2) { animation-delay: 0.15s; }
+        .palette-card:nth-child(3) { animation-delay: 0.2s; }
+
+        .palette-swatch { aspect-ratio: 4/3; position: relative; }
+        .palette-info { padding: 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+        .palette-name { font-weight: 600; font-size: 0.9rem; }
+        .palette-type { font-size: 0.75rem; color: var(--muted); text-transform: capitalize; }
+        .palette-hex { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.85rem; font-weight: 500; color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.4rem 0.75rem; text-align: center; cursor: pointer; transition: all var(--transition); }
+        .palette-hex:hover { border-color: var(--accent); background: var(--card); }
+
+        /* History Section */
+        .history-section { animation: fadeSlideDown 0.6s var(--transition) 0.2s backwards; }
+        .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+        .history-list { display: flex; flex-wrap: wrap; gap: 0.5rem; min-height: 60px; }
+        .history-empty { color: var(--muted); font-size: 0.9rem; width: 100%; text-align: center; padding: 2rem 0; }
+        .history-item {
+            width: 48px; height: 48px; border-radius: var(--radius-sm); border: 2px solid var(--border);
+            cursor: pointer; transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+            position: relative; flex-shrink: 0; animation: popIn 0.3s var(--transition) backwards;
+        }
+        .history-item:hover { transform: scale(1.15) translateY(-4px); border-color: var(--accent); box-shadow: var(--shadow-strong); z-index: 10; }
+        .history-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .history-item::after { content: attr(data-hex); position: absolute; bottom: -30px; left: 50%; transform: translateX(-50%); font-size: 0.65rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.2s; background: var(--fg); color: var(--bg); padding: 2px 6px; border-radius: 4px; }
+        .history-item:hover::after { opacity: 1; }
+        .clear-history { background: none; border: 1px solid var(--border); color: var(--muted); padding: 0.5rem 1rem; border-radius: var(--radius-sm); font-size: 0.8rem; font-weight: 500; cursor: pointer; transition: all var(--transition); }
+        .clear-history:hover { background: var(--bg); border-color: var(--muted); color: var(--fg); }
+        .clear-history:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        /* Toast Notification */
+        .toast-container { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%); z-index: 1000; display: flex; flex-direction: column; gap: 0.5rem; align-items: center; pointer-events: none; }
+        .toast { background: var(--fg); color: var(--bg); padding: 0.75rem 1.5rem; border-radius: var(--radius-sm); box-shadow: var(--shadow-strong); display: flex; align-items: center; gap: 0.75rem; font-weight: 500; font-size: 0.9rem; animation: slideUp 0.3s var(--transition); pointer-events: auto; border: 1px solid var(--border); }
+        .toast.success { border-color: #22c55e; }
+        .toast.error { border-color: #ef4444; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .toast.removing { animation: slideUp 0.3s var(--transition) reverse forwards; }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+        }
+
+        /* Footer */
+        footer { margin-top: auto; padding: 2rem; text-align: center; color: var(--muted); font-size: 0.85rem; width: 100%; }
+        footer a { color: var(--accent); text-decoration: none; font-weight: 500; }
+        footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Renk Keşifçisi</h1>
+            <p class="subtitle">Rastgele renkler üretin, kodları kopyalayın ve uyumlu paletleri keşfedin.</p>
+        </header>
+
+        <main class="main-card" role="main">
+            <div class="sphere-wrapper">
+                <div class="color-sphere" id="colorSphere" role="img" aria-label="Mevcut renk görseli" tabindex="0"></div>
+            </div>
+
+            <div class="color-meta">
+                <div class="meta-row">
+                    <span class="meta-label">HEX</span>
+                    <span class="meta-value" id="hexValue">#000000</span>
+                    <button class="copy-btn" data-format="hex" aria-label="HEX kodu kopyala" title="Kopyala (HEX)">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        <span>Kopyala</span>
+                    </button>
+                </div>
+                <div class="meta-row">
+                    <span class="meta-label">RGB</span>
+                    <span class="meta-value" id="rgbValue">rgb(0, 0, 0)</span>
+                    <button class="copy-btn" data-format="rgb" aria-label="RGB kodu kopyala" title="Kopyala (RGB)">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        <span>Kopyala</span>
+                    </button>
+                </div>
+                <div class="meta-row">
+                    <span class="meta-label">HSL</span>
+                    <span class="meta-value" id="hslValue">hsl(0, 0%, 0%)</span>
+                    <button class="copy-btn" data-format="hsl" aria-label="HSL kodu kopyala" title="Kopyala (HSL)">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        <span>Kopyala</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-primary" id="randomBtn" aria-label="Rastgele renk üret (Space)">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                    <span>Yeni Renk</span>
+                    <kbd>Space</kbd>
+                </button>
+                <button class="btn btn-secondary" id="saveBtn" aria-label="Rengi geçmişe kaydet">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+                    <span>Kaydet</span>
+                </button>
+            </div>
+        </main>
+
+        <section class="main-card" aria-labelledby="paletteTitle">
+            <h2 class="section-title" id="paletteTitle">Uyumlu Paletler</h2>
+            <div class="palette-grid" id="paletteGrid" role="list">
+                <!-- JS ile doldurulacak -->
+            </div>
+        </section>
+
+        <section class="main-card history-section" aria-labelledby="historyTitle">
+            <div class="history-header">
+                <h2 class="section-title" id="historyTitle">Geçmiş (Küvet)</h2>
+                <button class="clear-history" id="clearHistory" aria-label="Geçmişi temizle">Temizle</button>
+            </div>
+            <div class="history-list" id="historyList" role="list" aria-label="Kaydedilen renkler">
+                <span class="history-empty" id="emptyState">Henüz kaydedilmiş renk yok. Bir renk üretip "Kaydet" butonuna basın.</span>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>Space tuşu ile hızlıca yeni renk üretin. Kodlar panonuza kopyalanır.</p>
+    </footer>
+
+    <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
